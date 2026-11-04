@@ -160,6 +160,18 @@ invalid input.
 - run: recsys-audit run --interactions data/interactions.csv --predictions "runs/*.jsonl" --strict --report audit.md
 ```
 
+## Example: MovieLens-1M
+
+[`examples/movielens_1m.py`](examples/movielens_1m.py) downloads MovieLens-1M and audits two
+splits of it: the common leave-last-one-out split and a global timestamp cutoff. MovieLens
+users were active at very different times, so leave-last-one-out puts most test items before
+other users' training data and fails C1. The global cutoff passes C1 but creates cold users,
+which C3 reports. The example audits only the splits and trains no model.
+
+```bash
+uv run python examples/movielens_1m.py   # writes movielens_audit/*.md
+```
+
 ## Limitations
 
 - **Accuracy metrics only.** HR, NDCG and MRR with binary relevance. Diversity, novelty,
@@ -189,6 +201,7 @@ uv run pytest -q
 uv run ruff check . && uv run ruff format --check .
 uv run mypy src
 uv run python scripts/make_demo_svg.py   # regenerate docs/demo.svg
+uvx pre-commit install                   # optional: ruff + mypy on commit, pytest on push
 ```
 
 All tests use synthetic data, so they need no network access. For every check, clean data must
