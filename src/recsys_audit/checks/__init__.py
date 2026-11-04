@@ -6,7 +6,7 @@ CheckResult`` wrapped in a :class:`~recsys_audit.checks.base.Check` with its met
 
 from __future__ import annotations
 
-from recsys_audit.checks import composition, recompute, sampling, temporal
+from recsys_audit.checks import baselines, composition, recompute, sampling, temporal
 from recsys_audit.checks.base import Check, CheckResult, Status
 
 __all__ = ["ALL_CHECKS", "Check", "CheckResult", "Status"]
@@ -16,4 +16,5 @@ ALL_CHECKS: tuple[Check, ...] = (
     sampling.CHECK,
     composition.CHECK,
     recompute.CHECK,
+    baselines.CHECK,
 )
