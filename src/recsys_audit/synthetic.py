@@ -28,6 +28,7 @@ import numpy.typing as npt
 import pandas as pd
 
 from recsys_audit.data import Interactions, PredictionRun, Predictions
+from recsys_audit.metrics import evaluate_run
 
 __all__ = ["FLAWS", "SyntheticDataset", "make_dataset"]
 
@@ -334,32 +335,7 @@ def _build_predictions(
 
 
 def _reported_numbers(runs: tuple[PredictionRun, ...], targets: dict[str, str]) -> dict[str, float]:
-    """Mean HR/NDCG/MRR@K over runs, rounded to 4 decimals like a paper table.
-
-    Single relevant item per user with 1-indexed rank r: HR = 1, NDCG = 1/log2(r + 1),
-    MRR = 1/r if r <= K, else 0.
-    """
-    reported: dict[str, float] = {}
-    for k in _REPORTED_KS:
-        hr, ndcg, mrr = [], [], []
-        for run in runs:
-            ranks = np.array(
-                [_rank(run.ranked_items[user], target) for user, target in targets.items()],
-                dtype=np.float64,
-            )
-            hit = ranks <= k
-            hr.append(hit.mean())
-            ndcg.append(np.where(hit, 1.0 / np.log2(ranks + 1.0), 0.0).mean())
-            mrr.append(np.where(hit, 1.0 / ranks, 0.0).mean())
-        reported[f"HR@{k}"] = round(float(np.mean(hr)), 4)
-        reported[f"NDCG@{k}"] = round(float(np.mean(ndcg)), 4)
-        reported[f"MRR@{k}"] = round(float(np.mean(mrr)), 4)
-    return reported
-
-
-def _rank(ranked: tuple[str, ...], target: str) -> float:
-    """1-indexed rank of ``target`` in ``ranked``, or infinity if absent."""
-    try:
-        return float(ranked.index(target) + 1)
-    except ValueError:
-        return float("inf")
+    """Mean metrics over runs, rounded to 4 decimals like a paper table."""
+    relevant = {user: frozenset({item}) for user, item in targets.items()}
+    per_run = [evaluate_run(run, relevant, _REPORTED_KS).means for run in runs]
+    return {key: round(float(np.mean([m[key] for m in per_run])), 4) for key in per_run[0]}
