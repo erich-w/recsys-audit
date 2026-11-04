@@ -32,3 +32,40 @@ def test_select_checks_by_id_or_code() -> None:
     assert [c.code for c in get_checks(["temporal_leakage"])] == ["C1"]
     with pytest.raises(ValueError, match="unknown check"):
         get_checks(["C99"])
+
+
+def test_clean_data_passes_every_check() -> None:
+    ds = dataset()
+    report = audit(ds.interactions, ds.predictions)
+    assert {r.check_id: r.status for r in report.results} == {
+        c.check_id: "PASS" for c in ALL_CHECKS
+    }
+    assert report.status == "PASS"
+
+
+@pytest.mark.parametrize(
+    ("flaw", "check_id", "status"),
+    [
+        ("global_leakage", "temporal_leakage", "FAIL"),
+        ("user_order_violation", "temporal_leakage", "FAIL"),
+        ("sampled_candidates", "sampled_metrics", "WARN"),
+        ("split_overlap", "test_composition", "FAIL"),
+        ("cold_items", "test_composition", "WARN"),
+        ("wrong_reported_metric", "metric_recomputation", "FAIL"),
+        ("weak_model", "baseline_sanity", "FAIL"),
+        ("single_seed", "seed_variance", "WARN"),
+    ],
+)
+def test_each_flaw_is_caught(flaw: str, check_id: str, status: str) -> None:
+    ds = dataset(flaw)
+    assert audit(ds.interactions, ds.predictions).result(check_id).status == status
+
+
+def test_without_predictions_prediction_checks_skip() -> None:
+    report = audit(dataset().interactions)
+    statuses = {r.check_id: r.status for r in report.results}
+    assert statuses["temporal_leakage"] == "PASS"
+    assert statuses["test_composition"] == "PASS"
+    for check_id in ("sampled_metrics", "metric_recomputation", "baseline_sanity", "seed_variance"):
+        assert statuses[check_id] == "SKIP"
+    assert report.status == "PASS"
