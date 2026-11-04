@@ -23,6 +23,7 @@ dependencies = [
     "pandas>=2.0",
     "rich>=13.0",
     "scipy>=1.10",
+    "tomli>=1.1; python_version < '3.11'",
     "typer>=0.12",
 ]
 

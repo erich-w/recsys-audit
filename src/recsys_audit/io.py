@@ -404,12 +404,14 @@ def load_predictions(
     predictions: PathLike,
     *,
     baseline: PathLike | None = None,
+    full: PathLike | None = None,
     reported: PathLike | None = None,
 ) -> Predictions:
-    """Load model runs, optional baseline runs and optional reported numbers."""
+    """Load model runs plus optional baseline runs, full-ranking runs and reported numbers."""
     return Predictions(
         runs=load_runs(predictions),
         baseline_runs=load_runs(baseline) if baseline is not None else (),
+        full_runs=load_runs(full) if full is not None else (),
         reported=load_reported(reported) if reported is not None else None,
     )
 

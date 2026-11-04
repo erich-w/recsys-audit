@@ -136,12 +136,15 @@ class Predictions:
     Attributes:
         runs: Runs of the audited model, one per seed.
         baseline_runs: Runs of a comparison model (optional, used by the significance check).
+        full_runs: Full-ranking runs of the audited model, given when ``runs`` use sampled
+            candidates (optional, used by the sampled-metrics check).
         reported: Metric values claimed in a paper or log, e.g. ``{"NDCG@10": 0.41}``
             (optional, used by the recomputation check).
     """
 
     runs: tuple[PredictionRun, ...]
     baseline_runs: tuple[PredictionRun, ...] = ()
+    full_runs: tuple[PredictionRun, ...] = ()
     reported: Mapping[str, float] | None = field(default=None)
 
     def __post_init__(self) -> None:
