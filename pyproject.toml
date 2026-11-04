@@ -85,8 +85,8 @@ pretty = true
 files = ["src"]
 
 [[tool.mypy.overrides]]
-# pandas and scipy ship without complete type information.
-module = ["pandas.*", "scipy.*"]
+# pandas and scipy ship without complete type information; tomli is only installed on 3.10.
+module = ["pandas.*", "scipy.*", "tomli"]
 ignore_missing_imports = true
 
 # --- pytest -----------------------------------------------------------------

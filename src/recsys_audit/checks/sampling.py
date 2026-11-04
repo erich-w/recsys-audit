@@ -143,9 +143,8 @@ def check_sampled_metrics(
         )
 
     runs = sampled_runs or sampled_baselines
-    sizes = np.array(
-        [len(pool) for run in runs for pool in (run.candidates or {}).values()], dtype=np.int64
-    )
+    sizes = [len(pool) for run in runs for pool in (run.candidates or {}).values()]
+    smallest, median_size = min(sizes), float(np.median(sizes))
     targets = target_items(interactions)
     first = runs[0]
     users = sorted(set(first.ranked_items) & set(targets))
@@ -165,9 +164,9 @@ def check_sampled_metrics(
         "sampled_runs": [r.name for r in sampled_runs],
         "sampled_baseline_runs": [r.name for r in sampled_baselines],
         "catalogue_size": n_items,
-        "candidates_min": int(sizes.min()),
-        "candidates_median": float(np.median(sizes)),
-        "candidates_max": int(sizes.max()),
+        "candidates_min": smallest,
+        "candidates_median": median_size,
+        "candidates_max": max(sizes),
         "min_candidates": config.min_candidates,
         "model_vs_random_ranker": vs_random,
     }
@@ -194,15 +193,15 @@ def check_sampled_metrics(
         f" Sampled vs full ranking flips {len(flips)} model pair(s) on {key}." if flips else ""
     )
 
-    if sizes.min() < config.min_candidates:
+    if smallest < config.min_candidates:
         summary = (
-            f"Metrics are computed on sampled candidate sets as small as {int(sizes.min())} "
+            f"Metrics are computed on sampled candidate sets as small as {smallest} "
             f"items (fewer than {config.min_candidates}) out of {n_items:,}." + flip_note
         )
         return CheckResult(CHECK_ID, TITLE, "FAIL", summary, details, _REC)
 
     summary = (
-        f"Metrics are computed on sampled candidate sets of about {np.median(sizes):.0f} items "
+        f"Metrics are computed on sampled candidate sets of about {median_size:.0f} items "
         f"instead of the full catalogue of {n_items:,}.{inflation}{flip_note}"
     )
     return CheckResult(CHECK_ID, TITLE, "WARN", summary, details, _REC)
