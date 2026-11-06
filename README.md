@@ -142,7 +142,7 @@ report = audit(interactions, predictions, AuditConfig(ks=(10, 20)))
 print(report.status)                          # "PASS" / "WARN" / "FAIL"
 for result in report.results:
     print(result.check_id, result.status, result.summary)
-open("audit.md", "w").write(to_markdown(report))
+open("audit.md", "w", encoding="utf-8").write(to_markdown(report))
 ```
 
 `interactions_from_frame(df)` builds interactions from a pandas DataFrame.
