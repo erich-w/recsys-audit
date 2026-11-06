@@ -6,6 +6,8 @@ Exit codes: 0 = audit completed (or no FAIL with ``--strict``), 1 = a check FAIL
 
 from __future__ import annotations
 
+import io
+import sys
 from pathlib import Path
 from typing import Annotated
 
@@ -283,5 +285,11 @@ def run_cli() -> None:
 
     On Windows, Click expands glob patterns in ``sys.argv`` by default, which splits a quoted
     ``--predictions "runs/*.jsonl"`` into several arguments. The loaders expand globs themselves.
+
+    Output redirected on Windows uses a legacy code page, which cannot encode every character in
+    a report, so unencodable characters are escaped instead of crashing the audit.
     """
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors="backslashreplace")
     app(windows_expand_args=False)

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 from importlib.metadata import entry_points
 from pathlib import Path
@@ -252,3 +254,18 @@ def test_entry_point_keeps_quoted_globs_intact(
 def test_console_script_uses_run_cli() -> None:
     script = entry_points(group="console_scripts", name="recsys-audit")
     assert [entry.value for entry in script] == ["recsys_audit.cli:run_cli"]
+
+
+@pytest.mark.parametrize("encoding", ["cp1252", "ascii"])
+def test_verbose_output_survives_limited_encodings(tmp_path: Path, encoding: str) -> None:
+    # A subprocess gives the CLI a real, strict output stream, like a redirect on Windows does.
+    code = "from recsys_audit.cli import run_cli; run_cli()"
+    result = subprocess.run(
+        [sys.executable, "-c", code, "demo", *SMALL, "--verbose", "--report", "r.md"],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONIOENCODING": encoding},
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr.decode(encoding, "replace")
+    assert "Overall: FAIL" in result.stdout.decode(encoding)

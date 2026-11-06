@@ -71,7 +71,7 @@ def render_terminal(report: AuditReport, console: Console, *, verbose: bool = Fa
             if len(issues) > 1:
                 body.append(Text("\n".join(f"• {i}" for i in issues)))
             if r.recommendation:
-                body.append(Text.assemble(("→ ", "bold"), r.recommendation))
+                body.append(Text.assemble(("-> ", "bold"), r.recommendation))
             if r.details:
                 body.append(_details_table(r.details))
             title = Text.assemble(
