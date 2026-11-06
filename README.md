@@ -106,7 +106,7 @@ predictions. Users without predictions are counted and reported, never silently 
 
 ## Configuration
 
-Every threshold has a default (taken from the spec) and can be changed. Change one value at a
+Every threshold has a default and can be changed. Change one value at a
 time with `--set leak_warn=0.1`, or put settings in a TOML file passed with `--config`. A
 top-level table, a `[recsys-audit]` table and `[tool.recsys-audit]` in `pyproject.toml` all work:
 

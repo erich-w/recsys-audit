@@ -54,7 +54,7 @@ target-version = "py310"
 src = ["src", "tests"]
 
 [tool.ruff.format]
-# Don't reformat code blocks in Markdown docs (SPEC.md, README.md).
+# Don't reformat code blocks in Markdown docs.
 exclude = ["*.md"]
 
 [tool.ruff.lint]

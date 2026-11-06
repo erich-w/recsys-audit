@@ -1,4 +1,4 @@
-"""Load and save the input files documented in SPEC.md section 3.
+"""Load and save the input files documented in the README.
 
 Every loader validates its input and raises :class:`~recsys_audit.errors.AuditInputError`
 naming the file, the line and the column at fault, and what was expected.

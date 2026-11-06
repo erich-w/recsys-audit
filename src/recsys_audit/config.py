@@ -1,6 +1,6 @@
 """Audit configuration: K values and every threshold the checks use.
 
-Defaults follow SPEC.md. Override them in Python (``AuditConfig(leak_warn=0.1)``), from a TOML
+Override the defaults in Python (``AuditConfig(leak_warn=0.1)``), from a TOML
 file (:meth:`AuditConfig.from_toml`) or from ``key=value`` strings
 (:meth:`AuditConfig.with_overrides`, used by the CLI's ``--set``).
 """

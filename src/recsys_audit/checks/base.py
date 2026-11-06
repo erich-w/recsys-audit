@@ -63,7 +63,7 @@ class Check:
 
     Attributes:
         check_id: Stable identifier.
-        code: Short code used in the spec and reports (C1-C6).
+        code: Short code used in reports (C1-C6).
         title: Human-readable name.
         detects: One line on what the check looks for.
         reference: Paper motivating the check.
