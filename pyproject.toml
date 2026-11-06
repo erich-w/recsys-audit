@@ -35,7 +35,7 @@ dev = [
 ]
 
 [project.scripts]
-recsys-audit = "recsys_audit.cli:app"
+recsys-audit = "recsys_audit.cli:run_cli"
 
 [project.urls]
 Repository = "https://github.com/erich-w/recsys-audit"

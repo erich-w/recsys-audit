@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import json
+import sys
+from importlib.metadata import entry_points
 from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
 
 import recsys_audit
-from recsys_audit.cli import app
+from recsys_audit.cli import app, run_cli
 
 runner = CliRunner()
 SMALL = ["--users", "200", "--items", "150"]
@@ -44,8 +46,8 @@ def test_demo_writes_reports(tmp_path: Path) -> None:
     result = runner.invoke(app, ["demo", *SMALL, "--report", str(md), "--json", str(js)])
     assert result.exit_code == 0, result.output
     assert "Overall: FAIL" in result.output
-    assert md.read_text().startswith("# recsys-audit report")
-    data = json.loads(js.read_text())
+    assert md.read_text(encoding="utf-8").startswith("# recsys-audit report")
+    data = json.loads(js.read_text(encoding="utf-8"))
     assert data["status"] == "FAIL"
     assert {c["code"]: c["status"] for c in data["checks"]}["C1"] == "FAIL"
 
@@ -118,7 +120,9 @@ def test_run_on_saved_files_matches_demo(tmp_path: Path) -> None:
         ],
     )
     assert result.exit_code == 1, result.output
-    statuses = {c["code"]: c["status"] for c in json.loads(js.read_text())["checks"]}
+    statuses = {
+        c["code"]: c["status"] for c in json.loads(js.read_text(encoding="utf-8"))["checks"]
+    }
     assert statuses == {
         "C1": "FAIL",
         "C2": "WARN",
@@ -160,7 +164,7 @@ def test_run_clean_with_options(tmp_path: Path) -> None:
         ],
     )
     assert result.exit_code == 0, result.output
-    report = json.loads(js.read_text())
+    report = json.loads(js.read_text(encoding="utf-8"))
     assert [c["code"] for c in report["checks"]] == ["C1", "C4"]
     assert report["config"]["ks"] == [5, 10]
     assert report["config"]["leak_warn"] == 0.1
@@ -220,3 +224,31 @@ def test_errors_with_brackets_are_printed_verbatim(tmp_path: Path) -> None:
     result = runner.invoke(app, ["run", "--interactions", str(bad)])
     assert result.exit_code == 2
     assert "['timestamp', 'split']" in result.output
+
+
+def test_entry_point_keeps_quoted_globs_intact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Goes through sys.argv, unlike CliRunner: Click only expands globs on Windows in that path,
+    # which turned a quoted multi-seed glob into "unexpected extra argument(s)".
+    data = _save_demo_data(tmp_path, "--clean")
+    argv = [
+        "recsys-audit",
+        "run",
+        "--interactions",
+        str(data / "interactions.csv"),
+        "--predictions",
+        str(data / "runs" / "model_seed*.jsonl"),
+        "--baseline-predictions",
+        str(data / "runs" / "comparison_seed*.jsonl"),
+        "--strict",
+    ]
+    monkeypatch.setattr(sys, "argv", argv)
+    with pytest.raises(SystemExit) as exit_info:
+        run_cli()
+    assert exit_info.value.code == 0
+
+
+def test_console_script_uses_run_cli() -> None:
+    script = entry_points(group="console_scripts", name="recsys-audit")
+    assert [entry.value for entry in script] == ["recsys_audit.cli:run_cli"]

@@ -276,3 +276,12 @@ def list_checks() -> None:
     for c in ALL_CHECKS:
         table.add_row(c.code, c.check_id, c.detects, c.reference)
     Console().print(table)
+
+
+def run_cli() -> None:
+    """Console-script entry point.
+
+    On Windows, Click expands glob patterns in ``sys.argv`` by default, which splits a quoted
+    ``--predictions "runs/*.jsonl"`` into several arguments. The loaders expand globs themselves.
+    """
+    app(windows_expand_args=False)
