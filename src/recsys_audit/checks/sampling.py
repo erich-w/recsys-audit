@@ -34,14 +34,23 @@ _REC = (
 
 
 def _random_expectation(
-    run: PredictionRun, users: list[str], ks: tuple[int, ...]
+    run: PredictionRun,
+    users: list[str],
+    ks: tuple[int, ...],
+    targets: dict[str, frozenset[str]],
 ) -> dict[str, float]:
-    """Mean expected score of a random ranker over each user's candidate set."""
+    """Mean expected score of a random ranker over each user's candidate set, counting the
+    user's targets that are in that set (users can have several test items)."""
     pools = run.candidates or {}
     sums: dict[str, float] = {}
     for user in users:
+        pool = pools[user]
+        relevant = len(targets[user].intersection(pool))
         for k in ks:
-            for key, value in random_ranker_expectation(len(pools[user]), k).items():
+            expected = random_ranker_expectation(
+                len(pool), k, n_relevant=relevant, n_targets=len(targets[user])
+            )
+            for key, value in expected.items():
                 sums[key] = sums.get(key, 0.0) + value
     return {key: total / len(users) for key, total in sums.items()} if users else sums
 
@@ -149,7 +158,7 @@ def check_sampled_metrics(
     first = runs[0]
     users = sorted(set(first.ranked_items) & set(targets))
     model = mean_metrics(evaluate_runs(runs, targets, config.ks))
-    random = _random_expectation(first, users, config.ks)
+    random = _random_expectation(first, users, config.ks, targets)
     vs_random = {
         key: {
             "model": model[key],

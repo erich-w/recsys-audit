@@ -170,20 +170,45 @@ def target_items(interactions: Interactions) -> dict[str, frozenset[str]]:
     return {str(user): items for user, items in grouped.items()}
 
 
-def random_ranker_expectation(n_candidates: int, k: int) -> dict[str, float]:
-    """Expected HR/NDCG/MRR@K of a uniformly random ranking of ``n_candidates`` items
-    with one relevant item.
+def random_ranker_expectation(
+    n_candidates: int, k: int, n_relevant: int = 1, n_targets: int | None = None
+) -> dict[str, float]:
+    """Expected HR/NDCG/MRR@K of a uniformly random ranking of ``n_candidates`` items, of
+    which ``n_relevant`` are relevant.
 
-    The relevant item lands at each rank r with probability 1/n, so for m = min(k, n):
-    HR = m / n, NDCG = (1/n) * sum_{r<=m} 1/log2(r + 1), MRR = (1/n) * sum_{r<=m} 1/r.
+    ``n_targets`` is the user's total number of relevant items (default ``n_relevant``); it
+    sets IDCG, as in :func:`ndcg_at_k`, so targets missing from the candidate set lower NDCG
+    exactly as they do for the model.
+
+    With n candidates, r relevant and m = min(k, n), each rank holds a relevant item with
+    probability r/n, and the first relevant item is at rank i with probability
+    C(n - i, r - 1) / C(n, r). Hence
+    HR = 1 - C(n - r, m) / C(n, m), NDCG = (r/n) * sum_{i<=m} 1/log2(i + 1) / IDCG and
+    MRR = sum_{i<=m} (1/i) * C(n - i, r - 1) / C(n, r). With r = 1 these are m/n,
+    (1/n) * sum 1/log2(i + 1) and (1/n) * sum 1/i.
     """
     _check_k(k)
     if n_candidates < 1:
         raise ValueError(f"n_candidates must be at least 1, got {n_candidates}")
-    m = min(k, n_candidates)
+    if not 0 <= n_relevant <= n_candidates:
+        raise ValueError(
+            f"n_relevant must be between 0 and n_candidates ({n_candidates}), got {n_relevant}"
+        )
+    targets = n_relevant if n_targets is None else n_targets
+    if targets < n_relevant:
+        raise ValueError(f"n_targets ({targets}) cannot be smaller than n_relevant ({n_relevant})")
+    keys = [metric_key(name, k) for name in METRIC_NAMES]
+    if n_relevant == 0:
+        return dict.fromkeys(keys, 0.0)
+
+    n, r, m = n_candidates, n_relevant, min(k, n_candidates)
     ranks = np.arange(1, m + 1, dtype=np.float64)
+    hr = 1.0 - math.comb(n - r, m) / math.comb(n, m)
+    dcg = (r / n) * float(np.sum(1.0 / np.log2(ranks + 1.0)))
+    total = math.comb(n, r)
+    mrr = sum(math.comb(n - i, r - 1) / total / i for i in range(1, m + 1))
     return {
-        metric_key("HR", k): m / n_candidates,
-        metric_key("NDCG", k): float(np.sum(1.0 / np.log2(ranks + 1.0)) / n_candidates),
-        metric_key("MRR", k): float(np.sum(1.0 / ranks) / n_candidates),
+        keys[0]: hr,
+        keys[1]: dcg / _idcg(targets, k),
+        keys[2]: float(mrr),
     }
