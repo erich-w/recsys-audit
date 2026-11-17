@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import math
 
 import pandas as pd
@@ -139,3 +140,48 @@ def test_random_ranker_expectation() -> None:
     assert random_ranker_expectation(5, 10)["HR@10"] == 1.0
     with pytest.raises(ValueError):
         random_ranker_expectation(0, 10)
+
+
+def test_random_ranker_expectation_several_targets() -> None:
+    # 4 candidates, 2 relevant, K = 2. The C(4, 2) = 6 equally likely relevant position pairs:
+    # {1,2} {1,3} {1,4} {2,3} {2,4} {3,4}
+    # HR:   1     1     1     1     1     0      -> 5/6 (= 1 - C(2,2)/C(4,2))
+    # MRR:  1     1     1    1/2   1/2    0      -> 4/6
+    # DCG:  1+g   1     1     g     g     0      with g = 1/log2(3); E = (3 + 3g)/6 = (1 + g)/2
+    # IDCG@2 with 2 targets = 1 + g -> NDCG = 1/2 (= r/n * IDCG / IDCG)
+    exp = random_ranker_expectation(4, 2, n_relevant=2)
+    assert exp["HR@2"] == pytest.approx(5 / 6)
+    assert exp["MRR@2"] == pytest.approx(4 / 6)
+    assert exp["NDCG@2"] == pytest.approx(0.5)
+    # one of the user's 2 targets missing from the pool: same as one relevant item for HR/MRR,
+    # but IDCG still counts both targets: NDCG = (1/4)(1 + g) / (1 + g) = 1/4
+    one = random_ranker_expectation(4, 2, n_relevant=1, n_targets=2)
+    assert one["HR@2"] == pytest.approx(2 / 4)
+    assert one["MRR@2"] == pytest.approx((1 + 1 / 2) / 4)
+    assert one["NDCG@2"] == pytest.approx(0.25)
+    # no relevant item in the pool: nothing to find
+    assert set(random_ranker_expectation(4, 2, n_relevant=0, n_targets=1).values()) == {0.0}
+    # r = 1 reduces to the single-target formulas
+    assert random_ranker_expectation(100, 10, n_relevant=1) == pytest.approx(
+        random_ranker_expectation(100, 10)
+    )
+    with pytest.raises(ValueError):
+        random_ranker_expectation(4, 2, n_relevant=5)
+    with pytest.raises(ValueError):
+        random_ranker_expectation(4, 2, n_relevant=2, n_targets=1)
+
+
+def test_random_ranker_expectation_matches_simulation() -> None:
+    # 20 candidates, 3 relevant, K = 5: exact expectation vs the mean over every placement
+    # (C(20, 3) = 1140 equally likely sets of relevant ranks)
+    n, r, k = 20, 3, 5
+    ranked = [str(i) for i in range(1, n + 1)]
+    sums = {"HR@5": 0.0, "NDCG@5": 0.0, "MRR@5": 0.0}
+    combos = list(itertools.combinations(ranked, r))
+    for relevant in combos:
+        sums["HR@5"] += hr_at_k(ranked, relevant, k)
+        sums["NDCG@5"] += ndcg_at_k(ranked, relevant, k)
+        sums["MRR@5"] += mrr_at_k(ranked, relevant, k)
+    exp = random_ranker_expectation(n, k, n_relevant=r)
+    for key, total in sums.items():
+        assert exp[key] == pytest.approx(total / len(combos))
