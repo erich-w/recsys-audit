@@ -6,6 +6,7 @@ baselines, misreported numbers and seed noise, and get a PASS / WARN / FAIL repo
 [![CI](https://github.com/erich-w/recsys-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/erich-w/recsys-audit/actions/workflows/ci.yml)
 ![Python 3.10–3.12](https://img.shields.io/badge/python-3.10%E2%80%933.12-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24787111.svg)](https://doi.org/10.5281/zenodo.24787111)
 
 ![recsys-audit demo output](docs/demo.svg)
 
@@ -231,6 +232,7 @@ If `recsys-audit` helps your work, please cite it (see also [`CITATION.cff`](CIT
   title  = {recsys-audit: Auditing Sequential Recommender Evaluation Setups},
   year   = {2026},
   url    = {https://github.com/erich-w/recsys-audit},
+  doi    = {10.5281/zenodo.24787111},
   version = {0.1.0}
 }
 ```
