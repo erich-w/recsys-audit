@@ -237,6 +237,12 @@ If `recsys-audit` helps your work, please cite it (see also [`CITATION.cff`](CIT
 
 Please also cite the papers behind the checks you rely on.
 
+## How it was built
+
+Built with [Claude Code](https://claude.com/claude-code) as an AI pair programmer, working
+from a written specification, with tests, strict type checks and CI as the bar for every
+change. Commits written with Claude carry a `Co-Authored-By: Claude` trailer.
+
 ## License
 
 [MIT](LICENSE)
