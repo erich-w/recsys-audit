@@ -1,13 +1,17 @@
 cff-version: 1.2.0
 message: "If you use recsys-audit in your research, please cite it as below."
 title: "recsys-audit: auditing sequential recommender evaluation setups"
+abstract: >-
+  Audits a sequential recommender's offline evaluation for data leakage, sampled metrics, weak
+  baselines, misreported numbers and seed noise, and produces a PASS / WARN / FAIL report.
 type: software
 authors:
-  - alias: erich-w
+  - given-names: Erich
+    alias: erich-w
 repository-code: "https://github.com/erich-w/recsys-audit"
 license: MIT
 version: 0.1.0
-date-released: "2026-11-04"
+date-released: "2026-12-03"
 keywords:
   - recommender systems
   - evaluation

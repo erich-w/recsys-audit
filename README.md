@@ -227,7 +227,7 @@ If `recsys-audit` helps your work, please cite it (see also [`CITATION.cff`](CIT
 
 ```bibtex
 @software{recsys_audit,
-  author = {{erich-w}},
+  author = {Erich},
   title  = {recsys-audit: Auditing Sequential Recommender Evaluation Setups},
   year   = {2026},
   url    = {https://github.com/erich-w/recsys-audit},
