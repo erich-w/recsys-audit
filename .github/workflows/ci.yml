@@ -52,3 +52,20 @@ jobs:
 
       - name: Test
         run: uv run pytest -q
+
+  latest-deps:
+    # The lockfile pins the versions above; a user installing from PyPI gets the newest versions
+    # the dependency ranges allow (for example pandas 3), so test those as well.
+    name: ubuntu-latest / Python 3.12 / newest dependencies
+    runs-on: ubuntu-latest
+    env:
+      UV_PYTHON: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install the newest allowed versions
+        run: uv sync --all-extras --upgrade
+      - name: Versions
+        run: uv pip list | grep -iE '^(pandas|numpy|scipy|typer|rich) '
+      - name: Test
+        run: uv run pytest -q
