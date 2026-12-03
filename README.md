@@ -3,6 +3,7 @@
 Audit a sequential recommender's offline evaluation for data leakage, sampled metrics, weak
 baselines, misreported numbers and seed noise, and get a PASS / WARN / FAIL report.
 
+[![PyPI](https://img.shields.io/pypi/v/recsys-audit)](https://pypi.org/project/recsys-audit/)
 [![CI](https://github.com/erich-w/recsys-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/erich-w/recsys-audit/actions/workflows/ci.yml)
 ![Python 3.10–3.12](https://img.shields.io/badge/python-3.10%E2%80%933.12-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -18,7 +19,7 @@ It does not train anything.
 ## Quickstart
 
 ```bash
-pip install git+https://github.com/erich-w/recsys-audit   # or: uv tool install git+https://github.com/erich-w/recsys-audit
+pip install recsys-audit                                   # or: uv tool install recsys-audit
 recsys-audit demo                                          # synthetic data with injected flaws; writes recsys-audit-demo.md
 recsys-audit demo --save-data demo_data                    # also write the input files to look at
 recsys-audit run --interactions data/interactions.csv --predictions "runs/seed_*.jsonl" --report audit.md
@@ -157,7 +158,7 @@ flaws `global_leakage`, `user_order_violation`, `split_overlap`, `cold_items`,
 invalid input.
 
 ```yaml
-- run: pip install git+https://github.com/erich-w/recsys-audit
+- run: pip install recsys-audit
 - run: recsys-audit run --interactions data/interactions.csv --predictions "runs/*.jsonl" --strict --report audit.md
 ```
 
@@ -233,7 +234,7 @@ If `recsys-audit` helps your work, please cite it (see also [`CITATION.cff`](CIT
   year   = {2026},
   url    = {https://github.com/erich-w/recsys-audit},
   doi    = {10.5281/zenodo.24787111},
-  version = {0.1.0}
+  version = {0.1.1}
 }
 ```
 

@@ -11,7 +11,7 @@ authors:
 repository-code: "https://github.com/erich-w/recsys-audit"
 license: MIT
 doi: 10.5281/zenodo.24787111
-version: 0.1.0
+version: 0.1.1
 date-released: "2026-12-03"
 keywords:
   - recommender systems
